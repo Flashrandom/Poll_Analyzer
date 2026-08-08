@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="The Great Team Meeting Election — choose the best Zoom meeting time.">
+<title>The Great Meeting Election 🗳️</title>
+
+<style>
+:root{
+  --bg:#080b14;
+  --card:rgba(20,25,40,.88);
+  --card2:rgba(255,255,255,.06);
+  --text:#f8fafc;
+  --muted:#a7b0c0;
+  --purple:#8b5cf6;
+  --pink:#ec4899;
+  --cyan:#22d3ee;
+  --green:#34d399;
+  --yellow:#fbbf24;
+  --danger:#fb7185;
+  --border:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%,rgba(139,92,246,.24),transparent 30%),
+    radial-gradient(circle at 90% 20%,rgba(34,211,238,.16),transparent 28%),
+    radial-gradient(circle at 50% 100%,rgba(236,72,153,.18),transparent 35%),
+    var(--bg);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.22;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.wrap{
+  width:min(920px,92%);
+  margin:0 auto;
+  padding:42px 0 60px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:28px;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 13px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.06);
+  border-radius:999px;
+  color:#dbeafe;
+  font-size:13px;
+  font-weight:700;
+  backdrop-filter:blur(10px);
+}
+.live{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+
+.card{
+  position:relative;
+  overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:30px;
+  box-shadow:0 30px 100px rgba(0,0,0,.38);
+  backdrop-filter:blur(20px);
+}
+.hero{
+  padding:48px 42px 35px;
+  text-align:center;
+}
+.hero-emoji{
+  font-size:68px;
+  filter:drop-shadow(0 10px 25px rgba(139,92,246,.35));
+  animation:float 2.7s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}
+h1{
+  margin:14px 0 10px;
+  font-size:clamp(32px,6vw,56px);
+  line-height:1.02;
+  letter-spacing:-2px;
+  background:linear-gradient(90deg,#fff,#c4b5fd,#67e8f9,#f9a8d4,#fff);
+  background-size:250% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:shine 5s linear infinite;
+}
+@keyframes shine{to{background-position:250% center}}
+.subtitle{
+  max-width:620px;
+  margin:0 auto;
+  color:var(--muted);
+  line-height:1.6;
+  font-size:16px;
+}
+.question{
+  margin:30px auto 18px;
+  font-size:21px;
+  font-weight:800;
+}
+.note{
+  display:inline-block;
+  color:#fde68a;
+  background:rgba(251,191,36,.08);
+  border:1px solid rgba(251,191,36,.18);
+  padding:7px 11px;
+  border-radius:10px;
+  font-size:12px;
+  margin-top:10px;
+}
+.vote-area{padding:0 42px 42px}
+.name-label{
+  display:block;
+  color:#d1d5db;
+  font-size:13px;
+  font-weight:700;
+  margin:0 0 8px;
+  text-align:left;
+}
+.name-input{
+  width:100%;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.055);
+  color:white;
+  padding:14px 15px;
+  border-radius:14px;
+  outline:none;
+  font-size:15px;
+  margin-bottom:18px;
+}
+.name-input:focus{border-color:rgba(139,92,246,.8);box-shadow:0 0 0 4px rgba(139,92,246,.12)}
+.options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.option{
+  position:relative;
+  cursor:pointer;
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  transition:.22s ease;
+  overflow:hidden;
+}
+.option:after{
+  content:"";
+  position:absolute;
+  width:90px;height:90px;
+  right:-35px;top:-35px;
+  border-radius:50%;
+  background:rgba(139,92,246,.13);
+}
+.option:hover{
+  transform:translateY(-4px);
+  border-color:rgba(139,92,246,.65);
+  box-shadow:0 15px 35px rgba(0,0,0,.22);
+}
+.option.selected{
+  transform:translateY(-4px);
+  border-color:#a78bfa;
+  background:linear-gradient(145deg,rgba(139,92,246,.24),rgba(236,72,153,.10));
+  box-shadow:0 0 0 3px rgba(139,92,246,.12),0 18px 40px rgba(139,92,246,.15);
+}
+.option .check{
+  position:absolute;
+  right:16px;top:15px;
+  width:25px;height:25px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+  font-size:14px;
+  opacity:.35;
+}
+.option.selected .check{
+  opacity:1;
+  background:var(--purple);
+  border-color:transparent;
+}
+.time{
+  font-size:28px;
+  font-weight:900;
+  margin-bottom:5px;
+}
+.tz{font-size:12px;color:#94a3b8}
+.tag{
+  display:inline-block;
+  margin-top:13px;
+  padding:6px 9px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:800;
+  background:rgba(255,255,255,.08);
+  color:#dbeafe;
+}
+.cta{
+  width:100%;
+  margin-top:18px;
+  border:0;
+  border-radius:16px;
+  padding:16px 20px;
+  font-size:16px;
+  font-weight:900;
+  color:white;
+  cursor:pointer;
+  background:linear-gradient(100deg,var(--purple),var(--pink));
+  box-shadow:0 12px 30px rgba(139,92,246,.25);
+  transition:.2s;
+}
+.cta:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 17px 35px rgba(139,92,246,.32)}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.status{
+  min-height:20px;
+  margin-top:10px;
+  color:#fda4af;
+  font-size:13px;
+  text-align:center;
+}
+.results{
+  display:none;
+  padding:35px 42px 42px;
+  border-top:1px solid var(--border);
+  animation:appear .55s ease;
+}
+.results.show{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.result-heading{text-align:center;margin-bottom:25px}
+.result-heading .big{font-size:34px;font-weight:950}
+.result-heading p{color:var(--muted);margin:7px 0}
+.result-row{margin:19px 0}
+.result-top{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.percent{color:#c4b5fd}
+.track{
+  height:18px;
+  border-radius:999px;
+  overflow:hidden;
+  background:rgba(255,255,255,.07);
+}
+.fill{
+  height:100%;
+  width:0;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));
+  transition:width 1.2s cubic-bezier(.2,.8,.2,1);
+}
+.winner{
+  margin:27px 0 17px;
+  padding:20px;
+  border:1px solid rgba(52,211,153,.25);
+  background:rgba(52,211,153,.07);
+  border-radius:20px;
+  text-align:center;
+}
+.winner-title{font-size:28px;font-weight:950}
+.winner-text{color:#cbd5e1;margin-top:6px;line-height:1.5}
+.funny{
+  margin-top:14px;
+  padding:17px;
+  border-radius:18px;
+  background:rgba(251,191,36,.08);
+  border:1px solid rgba(251,191,36,.18);
+  color:#fde68a;
+  line-height:1.55;
+  text-align:center;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:18px;
+}
+.stat{
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:rgba(255,255,255,.035);
+  text-align:center;
+}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--muted)}
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.secondary{
+  flex:1;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.055);
+  color:white;
+  border-radius:14px;
+  padding:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.secondary:hover{background:rgba(255,255,255,.09)}
+.footer{
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+  margin-top:18px;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:25px;
+  transform:translate(-50%,120px);
+  padding:12px 18px;
+  border-radius:999px;
+  background:#111827;
+  border:1px solid var(--border);
+  box-shadow:0 15px 40px rgba(0,0,0,.35);
+  z-index:10000;
+  transition:.3s;
+  font-size:13px;
+}
+.toast.show{transform:translate(-50%,0)}
+.confetti{
+  position:fixed;
+  top:-30px;
+  z-index:9999;
+  pointer-events:none;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{transform:translate3d(var(--drift),110vh,0) rotate(900deg);opacity:.9}
+}
+@media(max-width:650px){
+  .wrap{padding-top:22px}
+  .hero{padding:35px 20px 25px}
+  .vote-area,.results{padding-left:20px;padding-right:20px}
+  .options{grid-template-columns:1fr}
+  .topbar{justify-content:center}
+  .hero-emoji{font-size:54px}
+  .stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="badge"><span class="live"></span> LIVE TEAM POLL</div>
+    <div class="badge">🇮🇳 IST</div>
+  </div>
+
+  <main class="card">
+    <section class="hero">
+      <div class="hero-emoji">🗳️</div>
+      <h1>The Great Meeting Election</h1>
+      <p class="subtitle">
+        A decision so important that apparently we need an entire democratic process
+        to decide when to open Google Meet. 😂
+      </p>
+
+      <div class="question">When should today's meeting happen?</div>
+      <div class="note">⚠️ Warning: Your vote may have consequences.</div>
+    </section>
+
+    <section class="vote-area">
+      <label class="name-label" for="name">Your name</label>
+      <input id="name" class="name-input" maxlength="30" placeholder="e.g. Gaurav">
+
+      <div class="options">
+        <div class="option" data-choice="0" onclick="selectOption(0)">
+          <div class="check">✓</div>
+          <div class="time">🕡 06:30 PM</div>
+          <div class="tz">Indian Standard Time</div>
+          <span class="tag">🐦 EARLY BIRDS</span>
+        </div>
+
+        <div class="option" data-choice="1" onclick="selectOption(1)">
+          <div class="check">✓</div>
+          <div class="time">🕘 09:15 PM</div>
+          <div class="tz">Indian Standard Time</div>
+          <span class="tag">🦉 NIGHT OWLS</span>
+        </div>
+      </div>
+
+      <button class="cta" id="voteBtn" disabled onclick="submitVote()">
+        🗳️ CAST MY VOTE
+      </button>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="results" id="results">
+      <div class="result-heading">
+        <div class="big">🎉 Democracy Has Spoken!</div>
+        <p id="resultSub">Here is what the team decided.</p>
+      </div>
+
+      <div class="result-row">
+        <div class="result-top">
+          <span>🕡 06:30 PM — Early Birds</span>
+          <span class="percent" id="p0">0%</span>
+        </div>
+        <div class="track"><div class="fill" id="bar0"></div></div>
+      </div>
+
+      <div class="result-row">
+        <div class="result-top">
+          <span>🕘 09:15 PM — Night Owls</span>
+          <span class="percent" id="p1">0%</span>
+        </div>
+        <div class="track"><div class="fill" id="bar1"></div></div>
+      </div>
+
+      <div class="winner">
+        <div class="winner-title" id="winnerTitle">🏆</div>
+        <div class="winner-text" id="winnerText"></div>
+      </div>
+
+      <div class="funny" id="funnyMessage"></div>
+
+      <div class="stats">
+        <div class="stat"><b id="totalVotes">0</b><span>TOTAL VOTES</span></div>
+        <div class="stat"><b id="leaderMargin">0%</b><span>WINNING MARGIN</span></div>
+        <div class="stat"><b id="yourVote">—</b><span>YOUR VOTE</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" onclick="copyResult()">📋 Copy Result</button>
+        <button class="secondary" onclick="resetMyVote()">🔄 Change Vote</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    Made for the most serious meeting in the history of meetings. 💀
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+  This version works completely in the browser.
+  Votes are stored in localStorage, so they survive refreshes on the same browser/device.
+
+  IMPORTANT:
+  This is NOT a shared online database.
+  If you send the link to 10 people, their votes will NOT automatically merge.
+  A real multi-user poll needs a backend such as Supabase/Firebase.
+*/
+
+const STORAGE_KEY = "great_meeting_election_v1";
+const MY_VOTE_KEY = "great_meeting_my_vote_v1";
+const MY_NAME_KEY = "great_meeting_my_name_v1";
+
+let selected = null;
+
+const defaultData = {
+  votes: [6, 4],
+  voters: []
+};
+
+function getData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(!saved) return structuredClone(defaultData);
+    const data = JSON.parse(saved);
+    if(!Array.isArray(data.votes) || data.votes.length !== 2) return structuredClone(defaultData);
+    return data;
+  }catch{
+    return structuredClone(defaultData);
+  }
+}
+
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function selectOption(index){
+  selected = index;
+
+  document.querySelectorAll(".option").forEach((el,i)=>{
+    el.classList.toggle("selected", i === index);
+  });
+
+  document.getElementById("voteBtn").disabled = false;
+  document.getElementById("status").textContent = "";
+}
+
+function submitVote(){
+  const nameInput = document.getElementById("name");
+  const name = nameInput.value.trim() || "Anonymous";
+
+  if(selected === null){
+    showStatus("Please choose a time first.");
+    return;
+  }
+
+  const oldVote = localStorage.getItem(MY_VOTE_KEY);
+
+  if(oldVote !== null){
+    showStatus("You already voted on this browser. You can change it below.");
+    showResults();
+    return;
+  }
+
+  const data = getData();
+  data.votes[selected]++;
+
+  data.voters.push({
+    name,
+    choice:selected,
+    time:new Date().toISOString()
+  });
+
+  saveData(data);
+  localStorage.setItem(MY_VOTE_KEY, String(selected));
+  localStorage.setItem(MY_NAME_KEY, name);
+
+  document.getElementById("yourVote").textContent =
+    selected === 0 ? "06:30 PM" : "09:15 PM";
+
+  showResults();
+  createConfetti();
+}
+
+function showResults(){
+  const data = getData();
+  const a = data.votes[0];
+  const b = data.votes[1];
+  const total = a + b;
+
+  const p0 = total ? Math.round(a / total * 100) : 0;
+  const p1 = total ? Math.round(b / total * 100) : 0;
+
+  document.getElementById("results").classList.add("show");
+
+  document.getElementById("p0").textContent = p0 + "%";
+  document.getElementById("p1").textContent = p1 + "%";
+
+  setTimeout(()=>{
+    document.getElementById("bar0").style.width = p0 + "%";
+    document.getElementById("bar1").style.width = p1 + "%";
+  },50);
+
+  document.getElementById("totalVotes").textContent = total;
+  document.getElementById("leaderMargin").textContent =
+    Math.abs(p0-p1) + "%";
+
+  const myVote = localStorage.getItem(MY_VOTE_KEY);
+  document.getElementById("yourVote").textContent =
+    myVote === "0" ? "06:30 PM" :
+    myVote === "1" ? "09:15 PM" : "—";
+
+  const title = document.getElementById("winnerTitle");
+  const text = document.getElementById("winnerText");
+  const funny = document.getElementById("funnyMessage");
+
+  if(a > b){
+    title.textContent = "🏆 06:30 PM WINS!";
+    text.textContent =
+      `The Early Birds have defeated the Night Owls ${a}–${b}.`;
+    funny.innerHTML =
+      "🎉 <b>CONGRATULATIONS!</b><br>" +
+      "Meeting at 6:30 PM. Please arrive on time. " +
+      "If you join at 6:31, the team will pretend you never existed. 😭";
+  }else if(b > a){
+    title.textContent = "🏆 09:15 PM WINS!";
+    text.textContent =
+      `The Night Owls have defeated the Early Birds ${b}–${a}.`;
+    funny.innerHTML =
+      "🎉 <b>CONGRATULATIONS!</b><br>" +
+      "9:15 PM it is. Dinner first, meeting later. " +
+      "Productivity has officially entered night shift. 🦉💀";
+  }else{
+    title.textContent = "🤝 IT'S A TIE!";
+    text.textContent =
+      `Both options have ${a} votes. Democracy has broken.`;
+    funny.innerHTML =
+      "💀 <b>DEMOCRACY FAILED SUCCESSFULLY.</b><br>" +
+      "Congratulations. We now need another meeting to decide the meeting time.";
+  }
+
+  document.getElementById("results").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function resetMyVote(){
+  const oldVote = localStorage.getItem(MY_VOTE_KEY);
+
+  if(oldVote === null){
+    showToast("You haven't voted yet.");
+    return;
+  }
+
+  const data = getData();
+  const index = Number(oldVote);
+
+  if(data.votes[index] > 0) data.votes[index]--;
+
+  const name = localStorage.getItem(MY_NAME_KEY) || "Anonymous";
+
+  if(Array.isArray(data.voters)){
+    const i = data.voters.findIndex(
+      v => v.name === name && Number(v.choice) === index
+    );
+    if(i >= 0) data.voters.splice(i,1);
+  }
+
+  saveData(data);
+
+  localStorage.removeItem(MY_VOTE_KEY);
+  localStorage.removeItem(MY_NAME_KEY);
+
+  selected = null;
+  document.querySelectorAll(".option")
+    .forEach(el=>el.classList.remove("selected"));
+
+  document.getElementById("voteBtn").disabled = true;
+  document.getElementById("results").classList.remove("show");
+  document.getElementById("status").textContent = "";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+  showToast("Vote removed. Cast a new one.");
+}
+
+function copyResult(){
+  const data = getData();
+  const total = data.votes[0] + data.votes[1];
+
+  const p0 = total ? Math.round(data.votes[0]/total*100) : 0;
+  const p1 = total ? Math.round(data.votes[1]/total*100) : 0;
+
+  let winner = "It's a tie 🤝";
+  if(data.votes[0] > data.votes[1]) winner = "06:30 PM 🏆";
+  if(data.votes[1] > data.votes[0]) winner = "09:15 PM 🏆";
+
+  const text =
+`🗳️ THE GREAT MEETING ELECTION
+
+🕡 06:30 PM — ${p0}%
+🕘 09:15 PM — ${p1}%
+
+🏆 Winner: ${winner}
+👥 Total votes: ${total}
+
+Democracy has spoken. 😂`;
+
+  navigator.clipboard?.writeText(text)
+    .then(()=>showToast("Result copied!"))
+    .catch(()=>showToast("Could not copy automatically."));
+}
+
+function showStatus(text){
+  document.getElementById("status").textContent = text;
+}
+
+function showToast(text){
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.classList.add("show");
+
+  setTimeout(()=>toast.classList.remove("show"),2200);
+}
+
+function createConfetti(){
+  const pieces = ["🎉","🎊","✨","🥳","💜","😂","🗳️","⭐"];
+
+  for(let i=0;i<90;i++){
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+
+    el.style.left = Math.random()*100 + "vw";
+    el.style.fontSize = (10 + Math.random()*18) + "px";
+    el.style.animationDuration = (2.5 + Math.random()*3) + "s";
+    el.style.setProperty("--drift",(Math.random()*240-120)+"px");
+
+    document.body.appendChild(el);
+
+    setTimeout(()=>el.remove(),6000);
+  }
+}
+
+document.getElementById("name").value =
+  localStorage.getItem(MY_NAME_KEY) || "";
+
+window.addEventListener("load",()=>{
+  if(localStorage.getItem(MY_VOTE_KEY) !== null){
+    showResults();
+  }
+});
+</script>
+</body>
+</html>
